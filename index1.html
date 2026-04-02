@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payout fin</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-color: #6366f1;
+            --text-color: #f1f5f9;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        section {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+
+        input[type="text"], select {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            color: #fff;
+            outline: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1rem;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        button {
+            background: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        button:hover {
+            filter: brightness(1.15);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button[type="button"] {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: #94a3b8;
+        }
+
+        button[type="button"]:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border-color: #64748b;
+        }
+
+        /* Chat Layout Modernization */
+        section#chatwindow {
+            max-width: 1200px;
+            height: 92vh;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+            display: grid !important;
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: auto auto auto 1fr;
+        }
+
+        #chatwindow > div:first-child {
+            grid-column: 1 / -1;
+            padding: 0.75rem 1.5rem;
+            background: rgba(99, 102, 241, 0.1);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #currentuser {
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        section#chatwindow form#chatwindowform,
+        section#chatwindow form#chatmemberform {
+            grid-column: 1 / -1;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        section#chatwindow form#chatmemberform {
+            background: rgba(255, 255, 255, 0.01);
+            padding: 0.75rem 1.5rem;
+        }
+
+        section#chatwindow form#chatwindowform label,
+        section#chatwindow form#chatmemberform label {
+            flex-direction: row;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        section#chatwindow form#chatwindowform input,
+        section#chatwindow form#chatmemberform input,
+        section#chatwindow form#chatwindowform select,
+        section#chatwindow form#chatmemberform select {
+            padding: 0.5rem 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        #chatlists {
+            grid-column: 1;
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            padding: 1.25rem;
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .chatpil {
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 0.6rem;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+            word-break: break-all;
+        }
+
+        .chatpil:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--border-color);
+        }
+
+        .chatpil.active {
+            background: var(--accent-color);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        div#chatwindow {
+            grid-column: 2;
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.05);
+            height: 100%;
+            overflow: hidden;
+        }
+
+        #chatmessages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            scroll-behavior: smooth;
+        }
+
+        /* Message Bubbles */
+        .chat-left, .chat-right {
+            max-width: 80%;
+            padding: 0.8rem 1.2rem;
+            border-radius: 15px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            position: relative;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-left {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.08);
+            border-bottom-left-radius: 2px;
+            color: #e2e8f0;
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-right {
+            align-self: flex-end;
+            background: var(--accent-color);
+            border-bottom-right-radius: 2px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+        }
+
+        #chatinput {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        #chatinputform {
+            display: flex;
+            flex-direction: row;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        #chatinputform label {
+            flex-direction: row;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #chatinputform input#text {
+            flex: 1;
+        }
+
+        #chatinputform input#chat_id_in_form {
+            width: 80px;
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            section#chatwindow {
+                grid-template-columns: 200px 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            section#chatwindow {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto auto 200px 1fr;
+                height: 98vh;
+            }
+            #chatlists {
+                max-height: 200px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            div#chatwindow {
+                grid-column: 1;
+            }
+            section#chatwindow form#chatwindowform,
+            section#chatwindow form#chatmemberform {
+                gap: 0.75rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section id="login" style="display: none;">
+        <form action="javascript:void(0)" method="post">
+            <label for="email">Email
+                <input type="text" name="email" id="email" value="user@mail.com">
+            </label>
+            <br/>
+            <label for="password">Password
+                <input type="text" name="password" id="password" value="user123">
+            </label>
+            <br/>
+            <button type="submit">Login</button>
+            <button type="button" id="registerbtn">Register</button>
+        </form>
+    </section>
+    <section id="register">
+        <form action="javascript:void(0)" method="post">
+            <label for="name">Name
+                <input type="text" name="name" id="name" value="user">
+            </label>
+            <br/>
+            <label for="email">Email
+                <input type="text" name="email" id="email" value="user@mail.com">
+            </label>
+            <br/>
+            <label for="password">Password
+                <input type="text" name="password" id="password" value="user123">
+            </label>
+            <br/>
+            <button type="submit">Register</button>
+            <button type="button" id="loginbtn">Login</button>
+        </form>
+    </section>
+    <section id="chatwindow" style="display: none;">
+        <div>Current User ID: <span id="currentuser"></span></div>
+        <form action="javascript:void(0);" method="post" id="chatwindowform">
+            <label for="chatname">Chat name
+                <input type="text" id="chantanme" name="name" value="chatzero">
+            </label>
+            <label for="type">
+                <select name="type" id="type">
+                    <option value="private">Private</option>
+                    <option value="group">group</option>
+                </select>
+            </label>
+            <button type="submit">create</button>
+        </form>
+        <form action="javascript:void(0);" method="post" id="chatmemberform">
+            <label for="userid">user id
+                <input type="text" id="userid" name="user_id" value="">
+            </label>
+            <label for="chat_id">chat id
+                <input type="text" id="chat_id" name="chat_id" value="">
+            </label>
+            <label for="role">
+                <select name="role" id="role">
+                    <option value="member">Member</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </label>
+            <button type="submit">add member</button>
+        </form>
+        <aside id="chatlists"></aside>
+        <div id="chatwindow">
+            <div id="chatmessages"></div>
+            <div id="chatinput">
+                <form action="javascript:void(0);" method="post" id="chatinputform">
+                    <label for="chat_id_in_form">
+                        <input type="text" name="chatId" id="chat_id_in_form">
+                    </label>
+                    <label for="text">
+                        <input type="text" name="text" id="text">
+                    </label>
+                    <button type="submit">send</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+    const BaseUri = "http://localhost:3000/api";
+
+    var chatId = 0;
+
+    const token = localStorage.getItem("token");
+    if (token) {
+        document.getElementById("currentuser").innerText = localStorage.getItem("userId");
+
+        document.getElementById("chatwindow").style.display = 'block';
+        document.getElementById("register").style.display = 'none';
+        document.getElementById("login").style.display = 'none';
+        console.log("logged - session exists");
+        listChats();
+
+        const socket = io("http://localhost:3000", {
+            auth: {
+                token: token
+            }
+        });
+
+        socket.on("connect", () => {
+            console.log("connected", socket.id);
+        })
+
+        // create chat form
+        const chatwindowform = document.getElementById("chatwindowform");
+        chatwindowform.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const dataObj = Object.fromEntries(formData.entries());
+
+            fetch(BaseUri + "/chat/create", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "authorization": "Bearer " + token
+                },
+                body: JSON.stringify(dataObj)
+            }).then(response => {
+                listChats();
+            })
+        })
+
+        // list chats
+        const chatlists = document.getElementById("chatlists");
+        function listChats() {
+            fetch(BaseUri + "/chat/list", {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "authorization": "Bearer " + token
+                }
+            }).then(response => {
+                if (response.status === 200) {
+                    return response.json().then(data => {
+                        console.log(data.result);
+                        
+                        chatlists.innerHTML = "";
+                        
+                        data.result.forEach(item => {
+                            const createDiv = document.createElement("div");
+                            createDiv.setAttribute("data-id", item.chat_id);
+                            createDiv.setAttribute("class", "chatpil");
+                            createDiv.innerText = item.name;
+                            chatlists.appendChild(createDiv);
+                        });
+                    })
+                }
+            })
+        }
+
+        // open chat
+        chatlists.addEventListener("click", function(event) {
+            const chatItem = event.target.closest(".chatpil");
+            if (!chatItem) return;
+
+            document.querySelectorAll(".chatpil").forEach(el => {
+                el.classList.remove('active');
+            })
+
+            chatItem.classList.add("active");
+            console.log(chatItem.dataset.id);
+
+            chatId = chatItem.dataset.id;
+            document.getElementById("chat_id_in_form").value = chatId;
+            document.getElementById("chat_id").value = chatId;
+
+            listChatmessages();
+
+            socket.emit("join_chat", {chatId});
+
+        })
+
+        // add chat member
+        const chatmemberform = document.getElementById("chatmemberform");
+        chatmemberform.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const dataObj = Object.fromEntries(formData.entries());
+            console.log(dataObj);
+
+            fetch(BaseUri + "/chat/add-member", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "authorization": "Bearer " + token
+                },
+                body: JSON.stringify(dataObj)
+            }).then(response => {
+                if (response.status === 200) {
+                    listChatmessages();
+                } else {
+                    return response.json().then(err => {
+                        console.log(err);
+                    })   
+                }
+            })
+        })
+
+        // get messages and members
+        function listChatmessages() {
+            const dataObj = {
+                chatId: chatId
+            };
+
+            fetch(BaseUri + "/chat/list/members", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "authorization": "Bearer " + token
+                },
+                body: JSON.stringify(dataObj)
+            }).then(response => {
+                if (response.status === 200) {
+                    return response.json().then(data => {
+                        console.table(data.result);
+                    })
+                }
+            })
+
+            fetch(BaseUri + "/chat/get-messages/" + chatId, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "authorization": "Bearer " + token
+                }
+            }).then(response => {
+                if (response.status === 200) {
+                    return response.json().then(data => {
+                        console.table(data.result);
+                        
+                        const chatmessages = document.getElementById("chatmessages");
+                        chatmessages.innerHTML = "";
+                        
+                        data.result.forEach(item => {
+                            console.log(item);
+                            
+                            const createDiv = document.createElement("div");
+                            createDiv.setAttribute("data-id", item.chat_id);
+
+                            if (localStorage.getItem("userId") == item.sender_id) {
+                                createDiv.setAttribute("class", "chat-right");
+                            } else {
+                                createDiv.setAttribute("class", "chat-left");
+                            }
+
+                            createDiv.innerText = `${item.name} - ${item.sender_id}: ${item.content}`;
+                            chatmessages.appendChild(createDiv);
+                        });
+                    })
+                }
+            })
+        }
+
+        const chatinputform = document.getElementById("chatinputform");
+        chatinputform.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const dataObj = Object.fromEntries(formData.entries());
+            console.log(dataObj);
+
+            socket.emit("send_message", {
+                chatId: dataObj.chatId,
+                text: dataObj.text
+            })
+        })
+
+        socket.on("receive_message", (data) => {
+            console.log(data);
+            // listChatmessages();
+            const chatmessages = document.getElementById("chatmessages");
+
+            const createDiv = document.createElement("div");
+            createDiv.setAttribute("data-id", data.chatId);
+
+            if (localStorage.getItem("userId") == data.senderId) {
+                createDiv.setAttribute("class", "chat-right");
+            } else {
+                createDiv.setAttribute("class", "chat-left");
+            }
+
+            createDiv.innerText = `${data.name} - ${data.senderId}: ${data.content}`;
+            chatmessages.appendChild(createDiv);
+        })
+    }
+
+    // login
+    const loginForm = document.getElementById("login");
+    loginForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const formData = new FormData(event.target);
+        const dataObj = Object.fromEntries(formData);
+        console.log(dataObj);
+
+        fetch(BaseUri + "/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dataObj)
+        }).then(response => {
+            if (response.status === 200) {
+                return response.json().then(data => {
+                    console.log(data);
+                    document.getElementById("chatwindow").style.display = 'block';
+                    document.getElementById("register").style.display = 'none';
+                    document.getElementById("login").style.display = 'none';
+                    console.log("logged in");
+
+                    localStorage.setItem("token", data.token);
+                    localStorage.setItem("userId", data.userId);
+                    localStorage.setItem("email", data.email);
+                })
+            }
+        })
+        
+    })
+
+    const registerbtn = document.getElementById("registerbtn");
+    registerbtn.addEventListener("click", function(event) {
+        document.getElementById("register").style.display = 'block';
+        document.getElementById("login").style.display = 'none';
+    })
+
+    // register
+    const registerForm = document.getElementById("register");
+    registerForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const formData = new FormData(event.target);
+        const dataObj = Object.fromEntries(formData.entries());
+        console.log(dataObj);
+
+        fetch(BaseUri + "/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dataObj)
+        }).then(response => {
+            if (response.status === 200) {
+                return response.json().then(data => {
+                    document.getElementById("chatwindow").style.display = 'none';
+                    document.getElementById("register").style.display = 'none';
+                    document.getElementById("login").style.display = 'block';
+                    console.log("registered. now login");
+                })
+            } else {
+                return response.json().then(err => {
+                    console.log(err);
+                    
+                })
+            }
+        })
+        .catch((error) => {
+            console.log(error);
+            
+        })  
+    })
+
+    const loginbtn = document.getElementById("loginbtn");
+    loginbtn.addEventListener("click", function(event) {
+        document.getElementById("register").style.display = 'none';
+        document.getElementById("login").style.display = 'block';
+    })
+</script>
+</body>
+</html>

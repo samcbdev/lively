@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Payout Fin</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="flex-center auth-wrapper">
+    <div class="glass-card auth-card animate-fade">
+        <header class="auth-header">
+            <h1 class="brand-name">Payout Fin<span class="brand-dot">.</span></h1>
+            <p class="auth-subtitle">Join the financial revolution. Fast, secure, and intuitive.</p>
+        </header>
+
+        <form id="register-form" class="auth-form">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" class="glass-input" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="glass-input" placeholder="name@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="glass-input" placeholder="Create a strong password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Create Account
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+            </button>
+        </form>
+
+
+        <footer class="auth-footer">
+            <p>Already have an account? <a href="login.html">Sign In</a></p>
+        </footer>
+    </div>
+    <script src="../assets/js/app.js"></script>
+</body>
+</html>
+

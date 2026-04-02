@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payout fin</title>
+</head>
+<body>
+    <section id="login" style="display: none;">
+        <form action="javascript:void(0)" method="post">
+            <label for="email">Email
+                <input type="text" name="email" id="email" value="user@mail.com">
+            </label>
+            <br/>
+            <label for="password">Password
+                <input type="text" name="password" id="password" value="user123">
+            </label>
+            <br/>
+            <button type="submit">Login</button>
+            <button type="button" id="registerbtn">Register</button>
+        </form>
+    </section>
+    <section id="register">
+        <form action="javascript:void(0)" method="post">
+            <label for="name">Name
+                <input type="text" name="name" id="name" value="user">
+            </label>
+            <br/>
+            <label for="email">Email
+                <input type="text" name="email" id="email" value="user@mail.com">
+            </label>
+            <br/>
+            <label for="password">Password
+                <input type="text" name="password" id="password" value="user123">
+            </label>
+            <br/>
+            <button type="submit">Register</button>
+            <button type="button" id="loginbtn">Login</button>
+        </form>
+    </section>
+    <section id="chatwindow" style="display: none;">
+        <form action="javascript:void(0);" method="post" id="chatwindowform">
+            <label for="chatname">Chat name
+                <input type="text" id="chantanme" name="name" value="chatzero">
+            </label>
+            <label for="type">
+                <select name="type" id="type">
+                    <option value="private">Private</option>
+                    <option value="group">group</option>
+                </select>
+            </label>
+            <button type="submit">create</button>
+        </form>
+        <aside id="chatlists"></aside>
+        <div id="chatwindow">
+            <div id="chatmessages"></div>
+            <div id="chatinput">
+                <form action="javascript:void(0);" method="post" id="chatinputform">
+                    <input type="text" name="chat_id" id="chat_id_in_form">
+                    <label for="chattext">
+                        <input type="text" name="chattext" id="chattext">
+                    </label>
+                    <button type="submit">send</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+    const BaseUri = "http://localhost:3000/api";
+
+    var chatId = 0;
+
+    const token = localStorage.getItem("token");
+    if (token) {
+        document.getElementById("chatwindow").style.display = 'block';
+        document.getElementById("register").style.display = 'none';
+        document.getElementById("login").style.display = 'none';
+        console.log("logged - session exists");
+        listChats();
+
+        const socket = io("http://localhost:3000", {
+            auth: {
+                token: token
+            }
+        });
+
+        socket.on("connect", () => {
+            console.log("connected", socket.id);
+        })
+
+        const chatwindowform = document.getElementById("chatwindowform");
+        chatwindowform.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const dataObj = Object.fromEntries(formData.entries());
+
+            fetch(BaseUri + "/chat/create", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "authorization": "Bearer " + token
+                },
+                body: JSON.stringify(dataObj)
+            }).then(response => {
+                if (response.status === 200) {
+                    listChats();
+                } else {
+                    listChats();
+                }
+            })
+        })
+
+        // chat lists
+        const chatlists = document.getElementById("chatlists");
+
+        // list chats
+        function listChats() {
+            fetch(BaseUri + "/chat/list", {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "authorization": "Bearer " + token
+                }
+            }).then(response => {
+                if (response.status === 200) {
+                    return response.json().then(data => {
+                        console.log(data.result);
+                        data.result.forEach(item => {
+                            const createDiv = document.createElement("div");
+                            createDiv.setAttribute("data-id", item.chat_id);
+                            createDiv.setAttribute("class", "chatpil");
+                            createDiv.innerText = item.name;
+                            chatlists.appendChild(createDiv);
+                        });
+                    })
+                }
+            })
+        }
+
+        chatlists.addEventListener("click", function(event) {
+            const chatItem = event.target.closest(".chatpil");
+            if (!chatItem) return;
+
+            document.querySelectorAll(".chatpil").forEach(el => {
+                el.classList.remove('active');
+            })
+
+            chatItem.classList.add("active");
+            console.log(chatItem.dataset.id);
+
+            chatId = chatItem.dataset.id;
+            document.getElementById("chat_id_in_form").value = chatId;
+
+            
+        })
+
+        const chatinputform = document.getElementById("chatinputform");
+        chatinputform.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const dataObj = Object.fromEntries(formData.entries());
+            console.log(dataObj);
+            
+
+            // fetch(BaseUri + "/chat/create", {
+            //     method: "POST",
+            //     headers: {
+            //         "Content-Type": "application/json",
+            //         "authorization": "Bearer " + token
+            //     },
+            //     body: JSON.stringify(dataObj)
+            // }).then(response => {
+            //     if (response.status === 200) {
+            //         listChats();
+            //     } else {
+            //         listChats();
+            //     }
+            // })
+        })
+    }
+
+    // login
+    const loginForm = document.getElementById("login");
+    loginForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const formData = new FormData(event.target);
+        const dataObj = Object.fromEntries(formData);
+        console.log(dataObj);
+
+        fetch(BaseUri + "/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dataObj)
+        }).then(response => {
+            if (response.status === 200) {
+                return response.json().then(data => {
+                    console.log(data);
+                    document.getElementById("chatwindow").style.display = 'block';
+                    document.getElementById("register").style.display = 'none';
+                    document.getElementById("login").style.display = 'none';
+                    console.log("logged in");
+
+                    localStorage.setItem("token", data.token);
+                    localStorage.setItem("userId", data.userId);
+                    localStorage.setItem("email", data.email);
+                })
+            }
+        })
+        
+    })
+
+    const registerbtn = document.getElementById("registerbtn");
+    registerbtn.addEventListener("click", function(event) {
+        document.getElementById("register").style.display = 'block';
+        document.getElementById("login").style.display = 'none';
+    })
+
+    // register
+    const registerForm = document.getElementById("register");
+    registerForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const formData = new FormData(event.target);
+        const dataObj = Object.fromEntries(formData.entries());
+        console.log(dataObj);
+
+        fetch(BaseUri + "/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dataObj)
+        }).then(response => {
+            if (response.status === 200) {
+                return response.json().then(data => {
+                    document.getElementById("chatwindow").style.display = 'none';
+                    document.getElementById("register").style.display = 'none';
+                    document.getElementById("login").style.display = 'block';
+                    console.log("registered. now login");
+                })
+            } else {
+                return response.json().then(err => {
+                    console.log(err);
+                    
+                })
+            }
+        })
+        .catch((error) => {
+            console.log(error);
+            
+        })  
+    })
+
+    const loginbtn = document.getElementById("loginbtn");
+    loginbtn.addEventListener("click", function(event) {
+        document.getElementById("register").style.display = 'none';
+        document.getElementById("login").style.display = 'block';
+    })
+</script>
+</body>
+</html>

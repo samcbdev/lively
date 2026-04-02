@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payout fin</title>
+</head>
+<body>
+
+  <h2>Simple Chat</h2>
+
+  <input id="chatroom" placeholder="Chat room id" value="1" />
+  <button onclick="joinChat()">Join</button>
+
+  <input id="messageInput" placeholder="Type message..." />
+  <button onclick="sendMessage()">Send</button>
+
+  <ul id="messages"></ul>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+  <script>
+    var chatId = 0;
+    // connect to your server
+    const socket = io("http://localhost:3000", {
+        auth: {
+            token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiZW1haWwiOiJhZG1pbkBtYWlsLmNvbSIsImlhdCI6MTc3Mzk0MzgyOSwiZXhwIjoxNzc0NTQ4NjI5fQ.2luRPzKMqRKT60tTpYuehIlsdn32sTbNXB2WVElxWpU"
+        }
+    });
+
+    // when connected
+    socket.on("connect", () => {
+      console.log("Connected:", socket.id);
+    });
+
+    // receive message
+    socket.on("receive_message", (data) => {
+      const li = document.createElement("li");
+      li.textContent = `[chat ${data.chatId}] ${data.socketId}: ${data.text}`;
+      document.getElementById("messages").appendChild(li);
+    });
+
+    // send message
+    function sendMessage() {
+      const input = document.getElementById("messageInput");
+      const message = input.value;
+
+      socket.emit("send_message", {
+        chatId,
+        text: message
+      });
+
+      input.value = "";
+    }
+
+    async function joinChat() {
+        const chatEle = document.getElementById("chatroom");
+        chatId = chatEle.value;
+        
+        socket.emit("join_chat", {chatId});
+        console.log("Joined chat: ", chatId);
+
+        const res = await fetch(`http://localhost:3000/api/chat/get-messages/${chatId}`);
+        const data = await res.json();
+
+        const list = document.getElementById("messages");
+        list.innerHTML = ""; // clear previous
+
+        data.chatHistory.forEach(msg => {
+            const li = document.createElement("li");
+            li.textContent = `[chat ${msg.chat_id}] ${msg.content}`;
+            list.appendChild(li);
+        });
+    }
+  </script>
+
+</body>
+</html>
